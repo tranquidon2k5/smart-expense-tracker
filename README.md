@@ -72,7 +72,7 @@ NEXT_PUBLIC_DATA_SOURCE=api npm run dev
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| Người dùng (Lan, khoảng 5 tháng dữ liệu) | `lan.nguyen@example.com` | `matkhau123` |
+| Người dùng (Lan, 12 tháng dữ liệu) | `lan.nguyen@example.com` | `matkhau123` |
 | Quản trị viên | `admin@sotien.vn` | `quantri123` |
 
 File sao kê mẫu để thử nhập: `public/mau/sao-ke-techcombank-10-2026.csv`, `public/mau/sao-ke-co-loi.csv`.

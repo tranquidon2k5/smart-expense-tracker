@@ -65,7 +65,16 @@ Muốn dùng LLM thật thì điền `OPENAI_API_KEY` vào `server/.env` rồi c
 cd server && npx prisma db seed
 ```
 
-Lệnh này **xoá toàn bộ dữ liệu hiện có** rồi tạo lại bộ demo, tính lùi từ hôm nay.
+Lệnh này **xoá toàn bộ dữ liệu hiện có** rồi tạo lại bộ demo, tính lùi từ hôm nay. Nên chạy lại vào hôm demo để tháng hiện tại có đủ số liệu.
+
+Bộ demo của Lan có 12 tháng dữ liệu (khoảng 9.200 giao dịch toàn hệ thống):
+
+- 6 tháng gần nhất do Lan tự ghi; 6 tháng trước đó là sao kê ngân hàng/MoMo Lan đã nhập lúc mới dùng app.
+- Tiền nhà, điện, nước, lương… nằm đúng ngày trong tháng, mô tả "tháng N" khớp tháng thật.
+- Có các khoản theo mùa (Tết, sale 9.9 → 12.12, mùa cưới, thưởng lễ), một chuyến Đà Nẵng, một lần mua laptop, chi phí nuôi mèo, thu nhập làm thêm.
+- Ngân sách 4 tháng gần nhất. Tháng hiện tại có đủ ba trạng thái: trong hạn mức, sắp chạm, vượt.
+
+Phần làm dày dữ liệu nằm ở `server/prisma/seed-extra.ts`; test e2e seed bản `minimal` nên không bị ảnh hưởng.
 
 ## Chỉ chạy giao diện, không cần backend
 

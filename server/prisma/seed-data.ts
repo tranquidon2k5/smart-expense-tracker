@@ -16,6 +16,7 @@ import type { Transaction as SharedTransaction } from "@shared/types";
 import * as mock from "../../src/services/mock/db";
 import { ADMIN_PASSWORD, DEMO_PASSWORD, accounts } from "../../src/services/mock/accounts";
 import type { Prisma, PrismaClient } from "../generated/prisma/client";
+import { enrichLanData } from "./seed-extra";
 
 export const MOCK_TODAY = mock.MOCK_TODAY;
 export const LAN_ID = mock.USER_ID;
@@ -117,7 +118,20 @@ export async function seedDatabase(prisma: PrismaClient, options: SeedOptions = 
   await prisma.wallet.createMany({
     data: mock.wallets.map((w, i) => ({ id: w.id, userId: LAN_ID, name: w.name, type: w.type, balance: BigInt(w.balance), createdAt: new Date(base + i * 1000) })),
   });
-  const lanTx: SharedTransaction[] = mock.transactions.map((t) => ({ ...t, date: day(t.date) }));
+  const shiftedTx: SharedTransaction[] = mock.transactions.map((t) => ({ ...t, date: day(t.date) }));
+  const currentBudgets = mock.budgets.map((b) => ({ ...b, month: shiftMonth(b.month, monthOffset) }));
+  // Seed đầy đủ: đặt lại khoản định kỳ theo lịch thật và thêm 12 tháng lịch sử (xem seed-extra.ts)
+  const extra = options.minimal
+    ? null
+    : enrichLanData({
+        anchor,
+        lanTx: shiftedTx,
+        signupDay: day(mock.FIRST_DAY),
+        baseBudgets: currentBudgets,
+        incomeCategoryIds: new Set(mock.categories.filter((c) => c.type === "income").map((c) => c.id)),
+      });
+  const lanTx: SharedTransaction[] = extra?.transactions ?? shiftedTx;
+  const lanBudgets = extra?.budgets ?? currentBudgets;
   await prisma.transaction.createMany({
     data: lanTx.map((t, i) => ({
       id: t.id,
@@ -137,13 +151,19 @@ export async function seedDatabase(prisma: PrismaClient, options: SeedOptions = 
     })),
   });
   await prisma.walletTransfer.createMany({
-    data: mock.transfers.map((t) => ({ ...t, amount: BigInt(t.amount), date: D(day(t.date)), createdAt: at(t.createdAt) })),
+    data: extra
+      ? extra.transfers.map((t) => ({ ...t, amount: BigInt(t.amount), date: D(t.date), createdAt: new Date(t.createdAt) }))
+      : mock.transfers.map((t) => ({ ...t, amount: BigInt(t.amount), date: D(day(t.date)), createdAt: at(t.createdAt) })),
   });
   await prisma.classificationRule.createMany({
     data: mock.classificationRules.map((r, i) => ({ ...r, createdAt: vn("2026-09-01", 9, 0, i) })),
   });
   await prisma.budget.createMany({
-    data: mock.budgets.map((b) => ({ ...b, month: shiftMonth(b.month, monthOffset), limitAmount: BigInt(b.limitAmount), createdAt: at("2026-10-01T09:00:00+07:00") })),
+    data: lanBudgets.map((b) => ({
+      ...b,
+      limitAmount: BigInt(b.limitAmount),
+      createdAt: extra ? vn(`${b.month}-01`, 9) : at("2026-10-01T09:00:00+07:00"),
+    })),
   });
   await prisma.activityLog.createMany({
     data: mock.activityLogs.map((l, i) => ({
@@ -173,9 +193,25 @@ export async function seedDatabase(prisma: PrismaClient, options: SeedOptions = 
   await prisma.userMission.createMany({
     data: mock.missions.map((m) => ({ userId: LAN_ID, missionId: m.id, periodKey: m.period === "daily" ? anchor : isoWeekKey(anchor), progress: 0 })),
   });
-  await prisma.userBadge.createMany({ data: mock.userBadges.map((b) => ({ ...b, unlockedAt: at(b.unlockedAt) })) });
+  // Huy hiệu "Người lập kế hoạch" mở đúng ngày đặt ngân sách đầu tiên
+  const plannerAt = extra ? vn(extra.firstBudgetDay, 9, 12) : null;
+  await prisma.userBadge.createMany({
+    data: mock.userBadges.map((b) => ({ ...b, unlockedAt: plannerAt && b.badgeId === "bd-planner" ? plannerAt : at(b.unlockedAt) })),
+  });
+  // Cảnh báo ngân sách mẫu ghi số cố định → seed đầy đủ tính lại từ dữ liệu thật
+  const notifications = mock.notifications
+    .flatMap((n) => {
+      if (!extra) return [n];
+      if (n.type === "budget_alert") return extra.budgetAlert ? [{ ...n, ...extra.budgetAlert, createdAt: "" }] : [];
+      return [n];
+    })
+    .map((n) => {
+      const real = extra && n.type === "budget_alert" ? new Date(extra.budgetAlert!.createdAt) : null;
+      const planner = extra && n.id === "nt-1" ? plannerAt : null;
+      return { n, createdAt: real ?? planner ?? at(n.createdAt) };
+    });
   await prisma.notification.createMany({
-    data: mock.notifications.map((n) => ({
+    data: notifications.map(({ n, createdAt }) => ({
       id: n.id,
       userId: LAN_ID,
       type: n.type,
@@ -183,7 +219,7 @@ export async function seedDatabase(prisma: PrismaClient, options: SeedOptions = 
       content: n.content,
       link: n.link ?? null,
       isRead: n.isRead,
-      createdAt: at(n.createdAt),
+      createdAt,
     })),
   });
 
@@ -191,7 +227,7 @@ export async function seedDatabase(prisma: PrismaClient, options: SeedOptions = 
   const ctx = {
     transactions: lanTx,
     categories: mock.categories.map((c) => ({ ...c })),
-    budgets: mock.budgets.map((b) => ({ ...b, month: shiftMonth(b.month, monthOffset) })),
+    budgets: lanBudgets,
     today: anchor,
   };
   const sep = shiftMonth("2026-09", monthOffset);
