@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/app-shell/coming-soon";
+import { PageNotFound } from "@/components/app-shell/page-not-found";
 
-export const metadata: Metadata = { title: "Đang xây dựng" };
+export const metadata: Metadata = { title: "Không tìm thấy trang" };
 
-/** Các mục điều hướng chưa làm (Giao dịch, Ngân sách, …) dẫn về đây thay vì 404 */
-export default function ComingSoonPage() {
-  return <ComingSoon />;
+/** Đường dẫn lạ trong khu vực đã đăng nhập: báo không tìm thấy, vẫn giữ thanh bên */
+export default function NotFoundPage() {
+  return <PageNotFound />;
 }

@@ -170,7 +170,7 @@ export class AuthService {
       subject: `Mã đặt lại mật khẩu Sổ Tiền: ${code}`,
       text:
         `Chào ${user.fullName},\n\nMã đặt lại mật khẩu của bạn là ${code}. Mã có hiệu lực trong ${RESET_TTL_MIN} phút.\n` +
-        `Nếu bạn không yêu cầu, hãy bỏ qua email này — mật khẩu hiện tại vẫn giữ nguyên.\n\nSổ Tiền`,
+        `Nếu bạn không yêu cầu, hãy bỏ qua email này. Mật khẩu hiện tại vẫn giữ nguyên.\n\nSổ Tiền`,
     });
   }
 

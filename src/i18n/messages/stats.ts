@@ -37,7 +37,7 @@ export const statsMessages = defineMessages({
     category: "Danh mục",
     trend: {
       title: "Xu hướng thu chi theo tháng",
-      summary: (avg: string, peakMonth: string, peak: string) => `Chi trung bình ${avg}/tháng, cao nhất ${peakMonth.toLowerCase()} (${peak})`,
+      summary: (avg: string, peakMonth: string, peak: string) => `Các tháng đã qua chi trung bình ${avg}/tháng, cao nhất ${peakMonth.toLowerCase()} (${peak})`,
       fallback: "Tổng thu và chi của từng tháng trong khoảng đã chọn",
       emptyTitle: "Chưa có thu chi trong khoảng này",
       emptyText: "Chọn khoảng thời gian khác hoặc ghi thêm giao dịch.",
@@ -108,7 +108,7 @@ export const statsMessages = defineMessages({
     category: "Category",
     trend: {
       title: "Monthly income & spending trend",
-      summary: (avg, peakMonth, peak) => `Average spending ${avg}/month, highest in ${peakMonth} (${peak})`,
+      summary: (avg, peakMonth, peak) => `Completed months averaged ${avg}/month, highest in ${peakMonth} (${peak})`,
       fallback: "Total income and spending for each month in the selected period",
       emptyTitle: "No income or spending in this period",
       emptyText: "Pick another period or log more transactions.",

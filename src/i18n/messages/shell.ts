@@ -42,10 +42,10 @@ export const shellMessages = defineMessages({
       level: "Cấp",
       toNext: (left: number, nextLevel: number) => `còn ${left} XP để lên cấp ${nextLevel}`,
     },
-    comingSoon: {
-      heading: "Trang đang được xây dựng",
-      title: "Trang này đang được xây dựng",
-      text: "Bản demo hiện mới có trang Tổng quan. Các trang khác sẽ có ở giai đoạn sau.",
+    notFound: {
+      heading: "Không tìm thấy trang",
+      title: "Không có trang này",
+      text: "Đường dẫn có thể bị gõ sai hoặc trang đã đổi chỗ. Chọn một mục ở thanh bên để đi tiếp.",
       back: "Về Tổng quan",
     },
     search: {
@@ -99,10 +99,10 @@ export const shellMessages = defineMessages({
       level: "Level",
       toNext: (left, nextLevel) => `${left} XP to level ${nextLevel}`,
     },
-    comingSoon: {
-      heading: "Page under construction",
-      title: "This page is under construction",
-      text: "The demo only has the Overview page so far. Other pages will come in a later phase.",
+    notFound: {
+      heading: "Page not found",
+      title: "This page doesn't exist",
+      text: "The link may be mistyped or the page has moved. Pick an item in the sidebar to continue.",
       back: "Back to Overview",
     },
     search: {

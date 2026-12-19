@@ -48,9 +48,8 @@ export function RegisterForm() {
     setPending(true);
     try {
       const s = await authService.register({ fullName: values.fullName, email: values.email, password: values.password });
-      toast.success(tr.welcome(s.fullName.split(" ").at(-1) ?? ""), {
-        description: tr.welcomeHint,
-      });
+      // Gợi ý "ăn phở 45k" đã có trên Tổng quan (ô trống, câu khích lệ ngày đầu) → toast chỉ chào
+      toast.success(tr.welcome(s.fullName.split(" ").at(-1) ?? ""));
       router.replace("/");
       // Next giữ trang đã rời (ẩn) để quay lại nhanh → không để lại mật khẩu và nút đang chờ
       setValues({ fullName: "", email: "", password: "", confirm: "" });

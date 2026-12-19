@@ -6,9 +6,9 @@ export const authMessages = defineMessages({
     layout: {
       headline: "Hiểu chi tiêu của mình với ít thao tác nhất",
       points: [
-        { title: "Ghi một câu là xong", text: "Gõ “ăn phở 45k” — AI tách số tiền, ngày và danh mục giúp bạn." },
+        { title: "Ghi một câu là xong", text: "Gõ “ăn phở 45k”, AI tự tách số tiền, ngày và danh mục." },
         { title: "Biết tiền đi đâu", text: "Ngân sách theo danh mục, biểu đồ thu chi và trợ lý trả lời bằng số liệu thật." },
-        { title: "Thói quen nhẹ nhàng", text: "Chuỗi ngày, nhiệm vụ và huy hiệu thưởng cho việc ghi đều — không phải tiêu ít hay nhiều." },
+        { title: "Thói quen nhẹ nhàng", text: "Chuỗi ngày, nhiệm vụ và huy hiệu thưởng cho việc ghi đều đặn, không phải cho việc tiêu ít hay nhiều." },
       ],
       footnote: "Bản demo đồ án · dữ liệu giả lập, không dùng dữ liệu tài chính thật.",
     },
@@ -40,7 +40,6 @@ export const authMessages = defineMessages({
       nameRequired: "Nhập họ tên của bạn",
       mismatch: "Hai mật khẩu chưa giống nhau",
       welcome: (name: string) => `Chào mừng ${name} đến với Sổ Tiền!`,
-      welcomeHint: "Gõ thử “ăn phở 45k” vào ô Ghi nhanh để bắt đầu nhé.",
       failed: "Không tạo được tài khoản. Thử lại nhé.",
       submitting: "Đang tạo tài khoản…",
       submit: "Tạo tài khoản",
@@ -90,9 +89,9 @@ export const authMessages = defineMessages({
     layout: {
       headline: "Understand your spending with the fewest taps",
       points: [
-        { title: "One sentence and you're done", text: "Type “pho 45k” — AI picks out the amount, date and category for you." },
+        { title: "One sentence and you're done", text: "Type “pho 45k” and AI picks out the amount, date and category." },
         { title: "Know where your money goes", text: "Budgets per category, income/expense charts and an assistant that answers with real numbers." },
-        { title: "A gentle habit", text: "Streaks, missions and badges reward logging regularly — not spending less or more." },
+        { title: "A gentle habit", text: "Streaks, missions and badges reward logging regularly, not how much you spend." },
       ],
       footnote: "Student project demo · simulated data, no real financial data.",
     },
@@ -124,7 +123,6 @@ export const authMessages = defineMessages({
       nameRequired: "Enter your full name",
       mismatch: "The two passwords don't match",
       welcome: (name) => `Welcome to Sổ Tiền, ${name}!`,
-      welcomeHint: "Try typing “pho 45k” into Quick add to get started.",
       failed: "Couldn't create the account. Please try again.",
       submitting: "Creating account…",
       submit: "Create account",

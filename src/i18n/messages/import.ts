@@ -88,7 +88,7 @@ export const importMessages = defineMessages({
       pickThree: "Chọn đủ 3 cột khác nhau để đọc thử file.",
       showing: (n: number) => `Đang hiện 8 trên ${n} dòng.`,
       unreadable: (n: number) => `${n} dòng không đọc được`,
-      unreadableHelp: "Sửa trong file rồi chọn lại file, hoặc tiếp tục nhập — các dòng này sẽ được bỏ qua.",
+      unreadableHelp: "Sửa trong file rồi chọn lại, hoặc cứ nhập tiếp và bỏ qua các dòng này.",
     },
     result: {
       imported: "Đã nhập",
@@ -215,7 +215,7 @@ export const importMessages = defineMessages({
       pickThree: "Pick 3 different columns to preview the file.",
       showing: (n) => `Showing 8 of ${n} rows.`,
       unreadable: (n) => `${n} row${n === 1 ? "" : "s"} couldn't be read`,
-      unreadableHelp: "Fix them in the file and choose it again, or continue importing — these rows will be skipped.",
+      unreadableHelp: "Fix them in the file and choose it again, or continue and skip these rows.",
     },
     result: {
       imported: "Imported",

@@ -12,7 +12,7 @@ const EXTRA_EN: Record<string, string> = {
   "Đăng ký": "Sign up",
   "Quên mật khẩu": "Forgot password",
   "Quản trị": "Admin",
-  "Đang xây dựng": "Under construction",
+  "Không tìm thấy trang": "Page not found",
 };
 
 /** Cặp [tiếng Việt, tiếng Anh] của mọi phần có thể xuất hiện trong tiêu đề */
