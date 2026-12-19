@@ -7,7 +7,9 @@ import type { AppNotification, NotificationType } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
+import { timeIn, todayIn } from "@shared/dates";
 import { formatDate } from "@/lib/format";
+import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
 import { getMessages } from "@/i18n/core";
 import { notificationsMessages } from "@/i18n/messages/notifications";
@@ -29,9 +31,11 @@ const TYPE_STYLE: Record<NotificationType, { icon: typeof Bell; className: strin
 };
 
 /** "20:00" hôm nay · "Hôm qua, 20:00" · "05/10/2026, 21:10" */
-export function formatWhen(iso: string, today: string): string {
-  const date = iso.slice(0, 10);
-  const time = iso.slice(11, 16);
+export function formatWhen(iso: string, today: string, timezone = "Asia/Ho_Chi_Minh"): string {
+  // API trả giờ UTC ("…T13:00:00.000Z") → đổi sang múi giờ người dùng trước khi tách ngày, giờ
+  const at = new Date(iso);
+  const date = todayIn(timezone, at);
+  const time = timeIn(timezone, at);
   if (date === today) return msg().today(time);
   const y = new Date(`${today}T00:00:00Z`);
   y.setUTCDate(y.getUTCDate() - 1);
@@ -59,6 +63,7 @@ export function NotificationList({
   dense?: boolean;
   emptyHint?: React.ReactNode;
 }) {
+  const timezone = useSession()?.timezone;
   if (error) return <ErrorState error={error} onRetry={onRetry} className="py-8" />;
   if (loading || !items) {
     return (
@@ -107,7 +112,7 @@ export function NotificationList({
               <span className={cn("text-[13px] text-muted-foreground", dense && "line-clamp-2")}>{n.content}</span>
               <span className="num text-xs text-muted-foreground">
                 <span className="sr-only">{msg().types[n.type]} · </span>
-                {formatWhen(n.createdAt, today)}
+                {formatWhen(n.createdAt, today, timezone)}
               </span>
             </span>
           </>

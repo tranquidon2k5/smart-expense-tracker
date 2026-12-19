@@ -41,11 +41,14 @@ const CATEGORY_SYNONYMS: [string[], string][] = [
  * Chủ đề ngoài phạm vi. Dùng cụm từ cụ thể (so khớp trên câu đã chuẩn hoá, có khoảng trắng hai đầu)
  * để không bắt nhầm: "giao dịch" ≠ "dịch", "như vậy" ≠ "vay", "vàng" chỉ khi nói về giá/mua vàng.
  */
-const OUT_OF_SCOPE = [
+const INVEST_TOPICS = [
   "dau tu", "co phieu", "chung khoan", "crypto", "bitcoin", " coin ", "vay tien", "vay no", "di vay", "vay mua",
   "khoan vay", "lai suat", "gia vang", "mua vang", "vang mieng",
+];
+/** Chủ đề không liên quan tài chính: từ chối bằng lời khác, không nhắc tới đầu tư */
+const OFF_TOPIC = [
   "thoi tiet", "nau an", "cong thuc", "bong da", "bai hat", "dich sang", "dich giup", "dich cau", "phien dich",
-  "viet code", "lap trinh",
+  "viet code", "lap trinh", "bai tho", "lam tho", "viet tho", "ke chuyen", "truyen cuoi", "bai van",
 ];
 
 function shiftMonth(month: string, delta: number): string {
@@ -292,10 +295,16 @@ function normalizeQuestion(question: string): string {
   return ` ${normalize(question).replace(/[?!.,;:"“”]/g, " ").replace(/\s+/g, " ").trim()} `;
 }
 
-/** Câu hỏi về đầu tư, vay, chủ đề ngoài tài chính cá nhân → từ chối trước khi gọi LLM */
-export function isOutOfScope(question: string): boolean {
+/** Lý do từ chối trước khi gọi LLM: "invest" (đầu tư, vay), "other" (chủ đề ngoài tài chính), null = trong phạm vi */
+export function outOfScopeReason(question: string): "invest" | "other" | null {
   const q = normalizeQuestion(question);
-  return OUT_OF_SCOPE.some((w) => q.includes(w));
+  if (INVEST_TOPICS.some((w) => q.includes(w))) return "invest";
+  if (OFF_TOPIC.some((w) => q.includes(w))) return "other";
+  return null;
+}
+
+export function isOutOfScope(question: string): boolean {
+  return outOfScopeReason(question) !== null;
 }
 
 export function refuseAnswer(reason: "invest" | "other"): EngineAnswer {
@@ -318,7 +327,8 @@ export type QuestionPlan = { refused: "invest" | "other" } | { call: ChatToolCal
  */
 export function planQuestion(question: string, ctx: Pick<EngineContext, "categories" | "today">): QuestionPlan {
   const q = normalizeQuestion(question);
-  if (OUT_OF_SCOPE.some((w) => q.includes(w))) return { refused: "invest" };
+  const outOfScope = outOfScopeReason(question);
+  if (outOfScope) return { refused: outOfScope };
 
   const months = parseMonths(q, ctx.today);
   const category = parseCategory(q, ctx.categories);
@@ -342,7 +352,8 @@ export function planQuestion(question: string, ctx: Pick<EngineContext, "categor
     return call("tong_theo_danh_muc", { danh_muc: category.name, thang: month });
   }
   if (category && months.length) return call("tong_theo_danh_muc", { danh_muc: category.name, thang: month });
-  if (has("thu", "tieu", " chi ", "tiet kiem", "con lai", " du ", "tong")) return call("tong_thu_chi_thang", { thang: month });
+  // " thu " nguyên từ: chuỗi con "thu" khớp nhầm "thuốc", "thuê", "mùa thu"
+  if (has(" thu ", "tieu", " chi ", "tiet kiem", "con lai", " du ", "tong")) return call("tong_thu_chi_thang", { thang: month });
   // Không nhận ra ý định: lịch sự từ chối, gợi ý câu hỏi mẫu
   return { refused: "other" };
 }

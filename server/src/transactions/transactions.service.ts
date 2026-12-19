@@ -241,11 +241,17 @@ export class TransactionsService {
     const level = ratio > 1 ? 100 : ratio >= 0.8 ? 80 : 0;
     if (!level) return;
     const name = budget.category.name;
-    const title = level === 100 ? `Ngân sách ${name} đã vượt hạn mức` : `Ngân sách ${name} đã dùng ${Math.floor(ratio * 100)}%`;
+    // Giao dịch của tháng cũ (sửa lại, nhập sao kê) → ghi rõ tháng thay vì "tháng này"
+    const user = await db.user.findUnique({ where: { id: userId }, select: { timezone: true } });
+    const isCurrent = month === this.clock.today(user?.timezone ?? "Asia/Ho_Chi_Minh").slice(0, 7);
+    const monthLabel = `tháng ${Number(month.slice(5, 7))}/${month.slice(0, 4)}`;
+    const when = isCurrent ? "tháng này" : monthLabel;
+    const subject = isCurrent ? `Ngân sách ${name}` : `Ngân sách ${name} ${monthLabel}`;
+    const title = level === 100 ? `${subject} đã vượt hạn mức` : `${subject} đã dùng ${Math.floor(ratio * 100)}%`;
     const content =
       level === 100
-        ? `Bạn đã chi ${formatMoney(spent)} / ${formatMoney(limit)} cho ${name} tháng này, vượt ${formatMoney(spent - limit)}.`
-        : `Bạn đã chi ${formatMoney(spent)} / ${formatMoney(limit)} cho ${name} tháng này. Còn ${formatMoney(limit - spent)}.`;
+        ? `Bạn đã chi ${formatMoney(spent)} / ${formatMoney(limit)} cho ${name} ${when}, vượt ${formatMoney(spent - limit)}.`
+        : `Bạn đã chi ${formatMoney(spent)} / ${formatMoney(limit)} cho ${name} ${when}. Còn ${formatMoney(limit - spent)}.`;
     await db.notification.createMany({
       data: [
         {

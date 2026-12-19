@@ -37,7 +37,7 @@ export function getBudgetMonth(): string {
 }
 
 /** Ngân sách tháng: các hạn mức đã đặt (mức dùng giảm dần) + danh mục chi chưa đặt */
-export async function getBudgetOverview(month = CURRENT_MONTH): Promise<BudgetOverview> {
+export async function getBudgetOverview(month = getBudgetMonth()): Promise<BudgetOverview> {
   if (USE_API) return api.budgets.getBudgetOverview(month);
   await simulateLatency(450);
   failIfErrorScenario();
@@ -84,7 +84,7 @@ function validateLimit(limitAmount: number) {
 }
 
 /** Đặt (tạo hoặc cập nhật) hạn mức tháng cho một danh mục chi */
-export async function setBudget(categoryId: string, limitAmount: number, month = CURRENT_MONTH): Promise<Budget> {
+export async function setBudget(categoryId: string, limitAmount: number, month = getBudgetMonth()): Promise<Budget> {
   if (USE_API) return api.budgets.setBudget(categoryId, limitAmount, month);
   await simulateLatency(350);
   validateLimit(limitAmount);

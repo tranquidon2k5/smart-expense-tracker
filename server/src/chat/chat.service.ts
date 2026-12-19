@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   SUGGESTED_QUESTIONS,
-  isOutOfScope,
+  outOfScopeReason,
   monthsOfCall,
   refuseAnswer,
   runTool,
@@ -98,7 +98,8 @@ export class ChatService {
 
   /** Câu hỏi → câu trả lời. Ngoài phạm vi thì từ chối trước, không tốn lượt gọi LLM. */
   async answer(user: AuthUser, question: string): Promise<EngineAnswer> {
-    if (isOutOfScope(question)) return refuseAnswer("invest");
+    const outOfScope = outOfScopeReason(question);
+    if (outOfScope) return refuseAnswer(outOfScope);
     const today = this.clock.today(user.timezone);
     const categories = (await this.prisma.category.findMany({ where: { OR: [{ userId: null }, { userId: user.id }] } })).map(toCategory);
     let choice;
