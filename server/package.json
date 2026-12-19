@@ -15,6 +15,7 @@
     "test": "vitest run --config vitest.config.mts",
     "test:e2e": "vitest run --config vitest.e2e.config.mts",
     "eval:ai": "tsx scripts/eval-ai.ts",
+    "bench:chat": "tsx scripts/bench-chat.ts",
     "jobs:run": "nest build && node dist/server/scripts/run-jobs"
   },
   "dependencies": {
